@@ -1,0 +1,59 @@
+# Blueprint de Render: base de datos PostgreSQL + servicio web (Docker), ambos en plan gratuito.
+databases:
+  - name: respira-db
+    plan: free
+    region: virginia
+    databaseName: ahomcuenta
+    user: respira_app
+
+services:
+  - type: web
+    name: respira-belleza
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: respira-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: respira-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: respira-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: respira-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: respira-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_DATA
+        value: "true"
+      - key: CLINICA_DIRECCION
+        value: "Av. Calmell del Solar 210, San Carlos – Huancayo"
+      - key: CLINICA_TELEFONO
+        value: "+51 912 542 092"
+      - key: CLINICA_CORREO
+        value: "citas@respirabelleza.com"
+      # Correo (Brevo). El puerto 2525 evita el bloqueo de SMTP 587 en el plan gratuito.
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: APP_MAILFROM
+        value: "Respira Belleza <frojaslujan@gmail.com>"
+      # Consulta de DNI (Decolecta)
+      - key: RENIEC_PROVEEDOR
+        value: http
+      - key: RENIEC_API_URL
+        value: "https://api.decolecta.com/v1/reniec/dni?numero={dni}"
+      - key: RENIEC_API_TOKEN
+        sync: false
+      - key: RENIEC_PROVEEDOR_NOMBRE
+        value: "RENIEC vía Decolecta"
+      - key: RENIEC_PUBLICO
+        value: "true"

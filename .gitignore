@@ -1,0 +1,9 @@
+target/
+logs/
+uploads/*
+!uploads/.gitkeep
+config/application.properties
+config/postgres-admin.txt
+config/java.txt
+.idea/
+*.iml
